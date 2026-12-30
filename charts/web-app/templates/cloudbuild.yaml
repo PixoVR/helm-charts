@@ -72,6 +72,19 @@ spec:
       {{- end }}
 
 
+      {{- if .Values.google.cloudbuild.go_modules.enabled }}
+      - id: "Module-Token"
+        name: {{ .Values.google.cloudbuild.go_modules.image }}
+        env:
+          - APP_ID={{ .Values.google.cloudbuild.go_modules.app_id }}
+        secretEnv: ['APP_PRIVATE_KEY']
+        args: ['/secrets/gh_token']
+        volumes:
+        - name: 'gh-token'
+          path: /secrets
+      {{- end }}
+
+
       - id: "Build-Image"
         name: "gcr.io/kaniko-project/executor:{{- .Values.kaniko_version_tag -}}"
         args:
@@ -85,13 +98,25 @@ spec:
         env:
           - HOME=/workspace
         {{- end }}
+        {{- if .Values.google.cloudbuild.go_modules.enabled }}
+        volumes:
+        - name: 'gh-token'
+          path: /run/secrets
+        {{- end }}
 
-    {{- if .Values.submodules.enabled }}
+    {{- if or .Values.submodules.enabled .Values.google.cloudbuild.go_modules.enabled }}
     availableSecrets:
       secretManager:
+      {{- if .Values.submodules.enabled }}
       - env: 'SSH_KEY'
         versionRef:
           external: projects/{{- include "app_project_id" $ -}}/secrets/{{- include "external_submodule_secret_name" $ -}}/versions/latest
+      {{- end }}
+      {{- if .Values.google.cloudbuild.go_modules.enabled }}
+      - env: 'APP_PRIVATE_KEY'
+        versionRef:
+          external: {{ .Values.google.cloudbuild.go_modules.private_key_secret }}/versions/latest
+      {{- end }}
     {{- end }}
 
   {{- else }}

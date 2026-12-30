@@ -162,6 +162,13 @@ google:
     default: true
     filename: cloudbuild.yaml
     gke: false
+    # Gives the Dockerfile a GitHub token at /run/secrets/gh_token to fetch PixoVR's private Go modules.
+    go_modules:
+      enabled: false
+      app_id: "6453782"
+      # Pinned by digest because this image receives the app's private key.
+      image: us-docker.pkg.dev/pixo-bootstrap/build-tools/go-modules-token@sha256:1d4b04edb427c85a5299800dc874fc78ac3ce404b50247e322037ba1ba848b36
+      private_key_secret: projects/pixo-bootstrap/secrets/go-modules-app-private-key
   create_registry: false
   create_monitoring_suite: false
   kms:

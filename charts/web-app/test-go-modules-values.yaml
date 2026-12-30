@@ -1,0 +1,5 @@
+repo_name: test-repo
+google:
+  cloudbuild:
+    go_modules:
+      enabled: true
